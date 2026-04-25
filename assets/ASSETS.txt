@@ -1,0 +1,19 @@
+Drop the following files into this folder. Filenames must match exactly.
+
+  board-hero.png      3D render of the board, top-down or isometric (best shot)
+  pcb-top.png         PCB top layer (silkscreen + copper, PNG export from EasyEDA)
+  pcb-bottom.png      PCB bottom layer
+  block-diagram.png   System block diagram (make one in draw.io / Figma if not in EDA)
+  schematic.png       Schematic overview (1 page) — or export all pages as schematic.pdf and change the href in index.html
+
+Optional:
+  Khanguieldyan Resume.pdf   — copy the resume here so the "Download resume" button works.
+                                Already expected one level up; either put a copy here
+                                or edit the link in index.html to point outside /assets.
+
+Exporting from EasyEDA Pro:
+  File > Export > PDF/Image   (schematic + PCB)
+  View > 3D view > Screenshot (for board-hero.png)
+
+Any file that's missing simply shows a dashed placeholder on the page, so
+the site is shareable even before all exports are ready.

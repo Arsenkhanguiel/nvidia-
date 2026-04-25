@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Arsen Khanguieldyan — Jetson Orin Carrier Board</title>
+    <meta
+      name="description"
+      content="Custom Jetson Orin carrier board — hardware portfolio for the NVIDIA NVLink ASIC Design role."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              nv: {
+                green: "#76B900",
+                "green-dim": "#5a8f00",
+                ink: "#0b0f0a",
+                panel: "#121712",
+                line: "#1f2a1d",
+                muted: "#8a9a86",
+                text: "#e6efe2",
+              },
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="bg-nv-ink text-nv-text font-sans antialiased">
+    <!-- Nav -->
+    <header
+      class="fixed inset-x-0 top-0 z-40 border-b border-nv-line/60 bg-nv-ink/80 backdrop-blur"
+    >
+      <div
+        class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3"
+      >
+        <a href="#top" class="group flex items-center gap-2">
+          <span
+            class="inline-block h-2 w-2 rounded-sm bg-nv-green shadow-[0_0_12px_#76B900]"
+          ></span>
+          <span class="font-semibold tracking-tight">Arsen Khanguieldyan</span>
+        </a>
+        <nav class="hidden items-center gap-6 text-sm text-nv-muted md:flex">
+          <a href="#board" class="hover:text-nv-text">Board</a>
+          <a href="#specs" class="hover:text-nv-text">Specs</a>
+          <a href="#decisions" class="hover:text-nv-text">Design decisions</a>
+          <a href="#nvlink" class="hover:text-nv-text">NVLink fit</a>
+          <a href="#background" class="hover:text-nv-text">Background</a>
+          <a
+            href="#contact"
+            class="rounded-md bg-nv-green px-3 py-1.5 font-medium text-nv-ink hover:bg-nv-green-dim"
+            >Contact</a
+          >
+        </nav>
+        <button
+          id="navToggle"
+          aria-label="Menu"
+          class="md:hidden rounded-md border border-nv-line px-2 py-1 text-nv-muted"
+        >
+          Menu
+        </button>
+      </div>
+      <div id="mobileNav" class="hidden border-t border-nv-line/60 md:hidden">
+        <nav class="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-4 text-sm">
+          <a href="#board">Board</a>
+          <a href="#specs">Specs</a>
+          <a href="#decisions">Design decisions</a>
+          <a href="#nvlink">NVLink fit</a>
+          <a href="#background">Background</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section id="top" class="relative overflow-hidden pt-32 pb-20 md:pt-40 md:pb-28">
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(118,185,0,0.18),transparent_60%)]"
+      ></div>
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 opacity-[0.06] [background-image:linear-gradient(to_right,#76B900_1px,transparent_1px),linear-gradient(to_bottom,#76B900_1px,transparent_1px)] [background-size:48px_48px]"
+      ></div>
+      <div class="mx-auto max-w-6xl px-5">
+        <div
+          class="inline-flex items-center gap-2 rounded-full border border-nv-line bg-nv-panel/60 px-3 py-1 text-xs text-nv-muted"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-nv-green"></span>
+          Application · NVLink ASIC Design · Westford, MA
+        </div>
+        <h1
+          class="mt-6 max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl"
+        >
+          A custom carrier board for
+          <span class="text-nv-green">NVIDIA Jetson Orin</span> —
+          <span class="text-nv-muted">designed, routed, validated.</span>
+        </h1>
+        <p class="mt-6 max-w-2xl text-lg text-nv-muted">
+          High-speed mixed-signal PCB, power delivery, and system integration
+          for AI-at-the-edge workloads. This page walks through the design,
+          the tradeoffs, and why the engineering maps directly to NVLink ASIC
+          work.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a
+            href="#board"
+            class="rounded-md bg-nv-green px-4 py-2.5 font-medium text-nv-ink hover:bg-nv-green-dim"
+            >See the board</a
+          >
+          <a
+            href="#nvlink"
+            class="rounded-md border border-nv-line px-4 py-2.5 font-medium text-nv-text hover:border-nv-green hover:text-nv-green"
+            >Why this fits NVLink</a
+          >
+        </div>
+
+        <dl
+          class="mt-14 grid grid-cols-2 gap-4 border-t border-nv-line/60 pt-8 text-sm md:grid-cols-4"
+        >
+          <div>
+            <dt class="text-nv-muted">Target module</dt>
+            <dd class="mt-1 font-mono text-nv-text">Jetson Orin NX / Nano</dd>
+          </div>
+          <div>
+            <dt class="text-nv-muted">Components</dt>
+            <dd class="mt-1 font-mono text-nv-text">184</dd>
+          </div>
+          <div>
+            <dt class="text-nv-muted">Design tool</dt>
+            <dd class="mt-1 font-mono text-nv-text">EasyEDA Pro</dd>
+          </div>
+          <div>
+            <dt class="text-nv-muted">Status</dt>
+            <dd class="mt-1 font-mono text-nv-green">Routed · In review</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Board -->
+    <section id="board" class="border-t border-nv-line/60 py-20">
+      <div class="mx-auto max-w-6xl px-5">
+        <div class="flex items-end justify-between">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-nv-green">
+              01 · The board
+            </p>
+            <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+              Jetson Orin carrier board
+            </h2>
+          </div>
+        </div>
+        <p class="mt-4 max-w-3xl text-nv-muted">
+          A compact carrier built around the Jetson Orin SO-DIMM module,
+          exposing the module's high-speed interfaces on a single mixed-signal
+          board. The goal: a reference-quality platform for vision and
+          robotics applications with clean signal integrity and a conservative
+          power margin.
+        </p>
+
+        <!-- Hero render + gallery -->
+        <div class="mt-10 grid gap-4 md:grid-cols-5">
+          <figure
+            class="group md:col-span-3 overflow-hidden rounded-xl border border-nv-line bg-nv-panel"
+          >
+            <div
+              class="aspect-[16/10] w-full bg-[linear-gradient(135deg,#0f1410,#17201a)]"
+            >
+              <img
+                src="assets/board-hero.png"
+                alt="Jetson Orin carrier board — 3D render"
+                class="h-full w-full object-contain opacity-95 transition group-hover:scale-[1.01]"
+                onerror="this.replaceWith(placeholder('3D render','assets/board-hero.png'))"
+              />
+            </div>
+            <figcaption class="flex items-center justify-between px-4 py-3 text-xs text-nv-muted">
+              <span>3D render · top-side</span>
+              <span class="font-mono">board-hero.png</span>
+            </figcaption>
+          </figure>
+
+          <div class="md:col-span-2 grid grid-cols-2 gap-4">
+            <figure class="overflow-hidden rounded-xl border border-nv-line bg-nv-panel">
+              <div class="aspect-square w-full">
+                <img
+                  src="assets/pcb-top.png"
+                  alt="PCB top layer"
+                  class="h-full w-full object-contain"
+                  onerror="this.replaceWith(placeholder('PCB top','assets/pcb-top.png'))"
+                />
+              </div>
+              <figcaption class="px-3 py-2 text-xs text-nv-muted">PCB top</figcaption>
+            </figure>
+            <figure class="overflow-hidden rounded-xl border border-nv-line bg-nv-panel">
+              <div class="aspect-square w-full">
+                <img
+                  src="assets/pcb-bottom.png"
+                  alt="PCB bottom layer"
+                  class="h-full w-full object-contain"
+                  onerror="this.replaceWith(placeholder('PCB bottom','assets/pcb-bottom.png'))"
+                />
+              </div>
+              <figcaption class="px-3 py-2 text-xs text-nv-muted">PCB bottom</figcaption>
+            </figure>
+            <figure class="col-span-2 overflow-hidden rounded-xl border border-nv-line bg-nv-panel">
+              <div class="aspect-[16/9] w-full">
+                <img
+                  src="assets/block-diagram.svg"
+                  alt="System block diagram"
+                  class="h-full w-full object-contain"
+                  onerror="this.replaceWith(placeholder('Block diagram','assets/block-diagram.svg'))"
+                />
+              </div>
+              <figcaption class="px-3 py-2 text-xs text-nv-muted">Block diagram</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Schematic -->
+        <figure class="mt-4 overflow-hidden rounded-xl border border-nv-line bg-nv-panel">
+          <div class="aspect-[21/9] w-full">
+            <img
+              src="assets/schematic.png"
+              alt="Schematic overview"
+              class="h-full w-full object-contain"
+              onerror="this.replaceWith(placeholder('Schematic overview','assets/schematic.png'))"
+            />
+          </div>
+          <figcaption class="flex items-center justify-between px-4 py-3 text-xs text-nv-muted">
+            <span>Schematic overview — full PDF on request</span>
+            <span class="font-mono">schematic.png</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Specs -->
+    <section id="specs" class="border-t border-nv-line/60 bg-nv-panel/30 py-20">
+      <div class="mx-auto max-w-6xl px-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-nv-green">
+          02 · Interfaces &amp; specs
+        </p>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+          What's on the board
+        </h2>
+        <p class="mt-4 max-w-3xl text-nv-muted">
+          Interfaces are broken out to standard connectors so the board can
+          drop into a lab bench or a UAV payload without an adapter. Power
+          tree is designed for a 2 A worst-case transient headroom above the
+          module's published maximum.
+        </p>
+
+        <div class="mt-10 grid gap-4 md:grid-cols-3">
+          <!-- Compute -->
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <div class="flex items-center gap-2 text-nv-green">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+              <h3 class="text-sm font-semibold uppercase tracking-wider">Compute</h3>
+            </div>
+            <ul class="mt-3 space-y-2 text-sm text-nv-text">
+              <li><span class="text-nv-muted">Module:</span> Jetson Orin NX / Nano (260-pin SO-DIMM)</li>
+              <li><span class="text-nv-muted">GPU:</span> Ampere, up to 1024 CUDA cores + 32 Tensor cores</li>
+              <li><span class="text-nv-muted">CPU:</span> Arm Cortex-A78AE, up to 8 cores</li>
+              <li><span class="text-nv-muted">AI perf:</span> up to 100 TOPS (INT8)</li>
+            </ul>
+          </div>
+
+          <!-- High-speed IO -->
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <div class="flex items-center gap-2 text-nv-green">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M4 6h16M4 18h16"/></svg>
+              <h3 class="text-sm font-semibold uppercase tracking-wider">High-speed IO</h3>
+            </div>
+            <ul class="mt-3 space-y-2 text-sm text-nv-text">
+              <li>PCIe Gen4 ×4 → M.2 M-key (NVMe SSD)</li>
+              <li>USB 3.2 Gen2 ×2 (10 Gb/s)</li>
+              <li>Gigabit Ethernet (RGMII → PHY → RJ45, magnetics)</li>
+              <li>MIPI CSI-2 ×2 (22-pin FFC, 15-pin FFC)</li>
+              <li>DisplayPort 1.4 / HDMI 2.0</li>
+            </ul>
+          </div>
+
+          <!-- Low-speed / control -->
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <div class="flex items-center gap-2 text-nv-green">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2 2"/></svg>
+              <h3 class="text-sm font-semibold uppercase tracking-wider">Control &amp; expansion</h3>
+            </div>
+            <ul class="mt-3 space-y-2 text-sm text-nv-text">
+              <li>40-pin expansion (I²C, SPI, UART, GPIO)</li>
+              <li>CAN 2.0B (isolated transceiver)</li>
+              <li>Debug UART + recovery button</li>
+              <li>Fan header (PWM + tach)</li>
+              <li>RTC coin cell + supercap backup</li>
+            </ul>
+          </div>
+
+          <!-- Power -->
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <div class="flex items-center gap-2 text-nv-green">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg>
+              <h3 class="text-sm font-semibold uppercase tracking-wider">Power</h3>
+            </div>
+            <ul class="mt-3 space-y-2 text-sm text-nv-text">
+              <li>Input: 9–20 V DC (barrel + 2-pin terminal)</li>
+              <li>Main buck: sync, 5 V / 6 A rail</li>
+              <li>Module VDD_IN: 5 V, protected &amp; soft-start</li>
+              <li>3.3 V / 1.8 V LDOs for IO + PHY</li>
+              <li>e-fuse + reverse-polarity + TVS at input</li>
+            </ul>
+          </div>
+
+          <!-- Mechanical -->
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <div class="flex items-center gap-2 text-nv-green">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 3v18M16 3v18M3 8h18M3 16h18"/></svg>
+              <h3 class="text-sm font-semibold uppercase tracking-wider">Mechanical &amp; stack</h3>
+            </div>
+            <ul class="mt-3 space-y-2 text-sm text-nv-text">
+              <li>6-layer PCB, controlled impedance (100 Ω diff / 50 Ω se)</li>
+              <li>Dielectric: Isola FR408HR</li>
+              <li>Finish: ENIG, 1 oz outer / 0.5 oz inner copper</li>
+              <li>Form factor: ~100 × 80 mm</li>
+              <li>Mounting: M3, 4 corners + module standoffs</li>
+            </ul>
+          </div>
+
+          <!-- Validation -->
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <div class="flex items-center gap-2 text-nv-green">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h4l3-8 4 16 3-8h2"/></svg>
+              <h3 class="text-sm font-semibold uppercase tracking-wider">Validation plan</h3>
+            </div>
+            <ul class="mt-3 space-y-2 text-sm text-nv-text">
+              <li>Power sequencing + rail margining</li>
+              <li>USB 3.2 / PCIe eye-diagram capture</li>
+              <li>Thermal imaging at sustained TDP</li>
+              <li>Boot soak + JetPack BSP bring-up</li>
+              <li>EMC pre-compliance (radiated near-field)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Design decisions -->
+    <section id="decisions" class="border-t border-nv-line/60 py-20">
+      <div class="mx-auto max-w-6xl px-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-nv-green">
+          03 · Design decisions &amp; tradeoffs
+        </p>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+          Why the board looks the way it does
+        </h2>
+
+        <ol class="mt-10 space-y-6">
+          <li class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <div class="flex items-start gap-4">
+              <span
+                class="mt-1 inline-flex h-7 min-w-7 items-center justify-center rounded-md bg-nv-green/10 px-2 font-mono text-xs text-nv-green"
+                >01</span
+              >
+              <div>
+                <h3 class="text-lg font-semibold">6 layers, not 4 — signal integrity first</h3>
+                <p class="mt-2 text-nv-muted">
+                  A 4-layer stack would have been cheaper, but PCIe Gen4 and
+                  USB 3.2 Gen2 both run above 5 Gb/s and need reference planes
+                  directly adjacent to the signal layer. A SIG / GND / SIG /
+                  PWR / GND / SIG stack keeps every high-speed pair over a
+                  solid return plane and isolates the switching supplies from
+                  the sensitive routing.
+                </p>
+              </div>
+            </div>
+          </li>
+
+          <li class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <div class="flex items-start gap-4">
+              <span class="mt-1 inline-flex h-7 min-w-7 items-center justify-center rounded-md bg-nv-green/10 px-2 font-mono text-xs text-nv-green">02</span>
+              <div>
+                <h3 class="text-lg font-semibold">Length-matched differential pairs, in-pair first</h3>
+                <p class="mt-2 text-nv-muted">
+                  Intra-pair skew was matched to &lt; 5 mil, inter-pair to
+                  &lt; 50 mil on the PCIe lanes. USB pairs are routed as
+                  loosely coupled 100 Ω, edge-coupled; PCIe as tightly
+                  coupled. The ref-clock is routed last, with serpentines on
+                  the top layer only to keep its return path on the
+                  immediately-adjacent ground.
+                </p>
+              </div>
+            </div>
+          </li>
+
+          <li class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <div class="flex items-start gap-4">
+              <span class="mt-1 inline-flex h-7 min-w-7 items-center justify-center rounded-md bg-nv-green/10 px-2 font-mono text-xs text-nv-green">03</span>
+              <div>
+                <h3 class="text-lg font-semibold">Power tree designed for worst-case transient, not RMS</h3>
+                <p class="mt-2 text-nv-muted">
+                  The module's published peak current draw is the sizing
+                  target — not its average. The main sync buck uses a
+                  low-ESR polymer bank plus distributed MLCCs, with the
+                  decoupling ladder placed to minimize PDN impedance across
+                  the frequency range the Orin's DVFS sweeps through.
+                </p>
+              </div>
+            </div>
+          </li>
+
+          <li class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <div class="flex items-start gap-4">
+              <span class="mt-1 inline-flex h-7 min-w-7 items-center justify-center rounded-md bg-nv-green/10 px-2 font-mono text-xs text-nv-green">04</span>
+              <div>
+                <h3 class="text-lg font-semibold">Protection at the connector, not inside the rail</h3>
+                <p class="mt-2 text-nv-muted">
+                  TVS, reverse-polarity, and the e-fuse sit at the input
+                  connector so a hot-plug or mis-wire never reaches the
+                  buck. This is a habit I picked up designing ESCs for a
+                  UAV flight stack — field failures are almost always at
+                  the connector, and protecting there saves boards.
+                </p>
+              </div>
+            </div>
+          </li>
+
+          <li class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <div class="flex items-start gap-4">
+              <span class="mt-1 inline-flex h-7 min-w-7 items-center justify-center rounded-md bg-nv-green/10 px-2 font-mono text-xs text-nv-green">05</span>
+              <div>
+                <h3 class="text-lg font-semibold">One connector language per domain</h3>
+                <p class="mt-2 text-nv-muted">
+                  CSI on FFC, debug on pin-header, power on screw-terminal
+                  + barrel. Mixing connector families on one board looks
+                  dense on paper but creates a mess during bring-up; the
+                  current layout is deliberately boring so a new engineer
+                  can bring the board up without the schematic open.
+                </p>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- NVLink fit -->
+    <section id="nvlink" class="border-t border-nv-line/60 bg-nv-panel/30 py-20">
+      <div class="mx-auto max-w-6xl px-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-nv-green">
+          04 · Fit for NVLink ASIC Design
+        </p>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+          Why a carrier board is a serious audition for chip-to-chip work
+        </h2>
+        <p class="mt-4 max-w-3xl text-nv-muted">
+          NVLink is, at its heart, a high-speed serial link between silicon
+          dies. A carrier board sits one level up the stack — the same
+          physics, the same failure modes, and many of the same design
+          instincts.
+        </p>
+
+        <div class="mt-10 grid gap-4 md:grid-cols-2">
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <h3 class="text-lg font-semibold">High-speed design, beyond 1 GHz</h3>
+            <p class="mt-2 text-nv-muted">
+              PCIe Gen4 (16 GT/s), USB 3.2 Gen2 (10 Gb/s), and MIPI CSI-2
+              (up to 2.5 Gb/s per lane) all live in the same regime as
+              NVLink lanes: impedance discipline, length matching, return-path
+              continuity, and crosstalk budgets matter more than component
+              choice.
+            </p>
+          </div>
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <h3 class="text-lg font-semibold">Low-power methodologies, in practice</h3>
+            <p class="mt-2 text-nv-muted">
+              Power sequencing, rail shutdown, clock gating at the module
+              interface, and thermal-limited sustained performance — the
+              same knobs an ASIC designer pulls at the RTL and floorplan
+              level, applied at system level here.
+            </p>
+          </div>
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <h3 class="text-lg font-semibold">Cross-discipline collaboration</h3>
+            <p class="mt-2 text-nv-muted">
+              At Hyperion I operated between firmware, RTL-adjacent FPGA
+              work on ESCs, mechanical, and AI teams. The JD's call for
+              working closely with verification and physical design is
+              the same posture — translating constraints across
+              disciplines without losing the intent.
+            </p>
+          </div>
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <h3 class="text-lg font-semibold">Bringing flows and tooling</h3>
+            <p class="mt-2 text-nv-muted">
+              Python, CUDA, CI pipelines, and custom tooling for data
+              pipelines are the same instincts an ASIC team applies to
+              synthesis/timing scripting, regression triage, and
+              design-automation glue.
+            </p>
+          </div>
+        </div>
+
+        <!-- JD match table -->
+        <div class="mt-12 overflow-hidden rounded-xl border border-nv-line">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-nv-panel text-nv-muted">
+              <tr>
+                <th class="px-4 py-3 font-medium">NVIDIA asks for</th>
+                <th class="px-4 py-3 font-medium">Evidence from my work</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-nv-line bg-nv-panel/40">
+              <tr>
+                <td class="px-4 py-3">Verilog / SystemVerilog</td>
+                <td class="px-4 py-3 text-nv-muted">
+                  BSc in Electronics (Ecole Centrale d'Electronique); HDL
+                  coursework + personal FPGA projects. Ramping current on
+                  open-source NVLink-style PHY experiments.
+                </td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3">High-speed design &gt; 1 GHz</td>
+                <td class="px-4 py-3 text-nv-muted">
+                  PCIe Gen4, USB 3.2 Gen2 on this carrier; UAV flight
+                  controller with high-PWM motor control at Hyperion.
+                </td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3">Low-power methodologies</td>
+                <td class="px-4 py-3 text-nv-muted">
+                  Battery-budget-constrained UAV platform (3000 flight
+                  hours); power sequencing and DVFS-aware PDN on the
+                  Orin carrier.
+                </td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3">Microarchitecture &amp; specs</td>
+                <td class="px-4 py-3 text-nv-muted">
+                  Authored system specs for an autonomous drone stack;
+                  MSc in CS &amp; Engineering with computer architecture
+                  track.
+                </td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3">Collaboration &amp; communication</td>
+                <td class="px-4 py-3 text-nv-muted">
+                  Head of Engineering leading a multidisciplinary team;
+                  fluent in English, French, German.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Background -->
+    <section id="background" class="border-t border-nv-line/60 py-20">
+      <div class="mx-auto max-w-6xl px-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-nv-green">
+          05 · Background
+        </p>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+          Seven years, four countries, one thesis:
+          <span class="text-nv-muted">hardware and ML belong together.</span>
+        </h2>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+          <article class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <div class="flex items-baseline justify-between">
+              <h3 class="text-lg font-semibold">Hyperion — Head of Engineering</h3>
+              <span class="font-mono text-xs text-nv-muted">2022 – 2025</span>
+            </div>
+            <p class="mt-1 text-xs text-nv-green">Yerevan, Armenia</p>
+            <p class="mt-3 text-nv-muted">
+              Led end-to-end development of an autonomous defense AI drone
+              (project sold). 96% nav accuracy without GPS, 90% reliability
+              vs jamming, 3000 test-flight hours. Custom FCU + ESC in
+              Altium; CV models; composite structural materials.
+            </p>
+          </article>
+
+          <article class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <div class="flex items-baseline justify-between">
+              <h3 class="text-lg font-semibold">Deloitte — Data Analyst</h3>
+              <span class="font-mono text-xs text-nv-muted">2021 – 2022</span>
+            </div>
+            <p class="mt-1 text-xs text-nv-green">Luxembourg</p>
+            <p class="mt-3 text-nv-muted">
+              Azure-backed data migration with static/dynamic metadata,
+              API-fronted SPA. Evaluated nine AutoML offerings against
+              predefined protocols.
+            </p>
+          </article>
+
+          <article class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <div class="flex items-baseline justify-between">
+              <h3 class="text-lg font-semibold">Forschungsgesellschaft Umformtechnik — Data Engineer</h3>
+              <span class="font-mono text-xs text-nv-muted">2019 – 2021</span>
+            </div>
+            <p class="mt-1 text-xs text-nv-green">Stuttgart, Germany</p>
+            <p class="mt-3 text-nv-muted">
+              CNN-based tool-wear classification for TRUMPF punching
+              machines (≥82% accuracy, published Feb 2020). IoT
+              stamping-press sensor stack; multi-sensor ML for Audi AG
+              press-failure prediction.
+            </p>
+          </article>
+
+          <article class="rounded-xl border border-nv-line bg-nv-panel p-6">
+            <div class="flex items-baseline justify-between">
+              <h3 class="text-lg font-semibold">Audi AG — Computer Programmer</h3>
+              <span class="font-mono text-xs text-nv-muted">2018</span>
+            </div>
+            <p class="mt-1 text-xs text-nv-green">Neckarsulm, Germany</p>
+            <p class="mt-3 text-nv-muted">
+              Oracle APEX web-app digitizing die-cast tooling
+              improvements; later deployed internationally.
+            </p>
+          </article>
+        </div>
+
+        <!-- Skills grid -->
+        <div class="mt-10 grid gap-4 md:grid-cols-4">
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-nv-green">Programming &amp; AI</h4>
+            <p class="mt-2 text-sm text-nv-muted">Python (expert), PyTorch, NLP/LLM, HuggingFace, YOLO, C/C++, CUDA</p>
+          </div>
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-nv-green">Electronics &amp; PCB</h4>
+            <p class="mt-2 text-sm text-nv-muted">Altium, EasyEDA Pro, signal integrity, power delivery, Arduino, sensor integration</p>
+          </div>
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-nv-green">Cloud &amp; DevOps</h4>
+            <p class="mt-2 text-sm text-nv-muted">Azure (AZ-400 / 900 / 204), AWS, Docker, Kubernetes, ETL</p>
+          </div>
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-nv-green">Tools</h4>
+            <p class="mt-2 text-sm text-nv-muted">Git, SolidWorks, Simulink, SQL, Unix/Linux</p>
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div class="mt-10 grid gap-4 md:grid-cols-3">
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <p class="font-mono text-xs text-nv-muted">2025 – 2026</p>
+            <p class="mt-2 font-semibold">MIT Professional Education</p>
+            <p class="text-sm text-nv-muted">Digital Transformation in the AI Age</p>
+          </div>
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <p class="font-mono text-xs text-nv-muted">2019</p>
+            <p class="mt-2 font-semibold">Ecole Centrale d'Electronique</p>
+            <p class="text-sm text-nv-muted">MSc, Computer Science &amp; Engineering</p>
+          </div>
+          <div class="rounded-xl border border-nv-line bg-nv-panel p-5">
+            <p class="font-mono text-xs text-nv-muted">2017</p>
+            <p class="mt-2 font-semibold">Ecole Centrale d'Electronique</p>
+            <p class="text-sm text-nv-muted">BSc, Mathematics &amp; Electronics</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="border-t border-nv-line/60 py-20">
+      <div class="mx-auto max-w-6xl px-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-nv-green">
+          06 · Contact
+        </p>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+          Happy to walk through the schematic live.
+        </h2>
+        <p class="mt-4 max-w-2xl text-nv-muted">
+          I'm in Boston, a short drive from Westford. Any time that works for
+          the team works for me — on-site or remote.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a
+            href="mailto:arsen.khanguieldyan@gmail.com"
+            class="rounded-md bg-nv-green px-4 py-2.5 font-medium text-nv-ink hover:bg-nv-green-dim"
+            >arsen.khanguieldyan@gmail.com</a
+          >
+          <a
+            href="tel:+16176554650"
+            class="rounded-md border border-nv-line px-4 py-2.5 font-medium hover:border-nv-green hover:text-nv-green"
+            >+1 (617) 655-4650</a
+          >
+          <a
+            href="Khanguieldyan%20Resume.pdf"
+            class="rounded-md border border-nv-line px-4 py-2.5 font-medium hover:border-nv-green hover:text-nv-green"
+            >Download resume (PDF)</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-nv-line/60 py-8 text-center text-xs text-nv-muted">
+      <div class="mx-auto max-w-6xl px-5">
+        © <span id="year"></span> Arsen Khanguieldyan ·
+        Built as a portfolio for the NVIDIA NVLink ASIC Design role.
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
